@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa árvore de Natal</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,400;9..144,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100dvh;overflow:hidden;background:#101a38;font:17px/1.5 Fraunces,Georgia,serif;color:#2b1d24}
+#palco{position:absolute;left:50%;top:50%;width:400px;height:700px;overflow:hidden}
+canvas{position:absolute;inset:0}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.hot{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%}
+.bola{background:radial-gradient(circle at 32% 28%,#fff 0 4%,#e0486b 22%,#8c1436 65%,#3d0718);box-shadow:0 0 18px #ffd97a99}
+.bola.vista{filter:saturate(.3)}
+.presente{width:74px;height:60px;border-radius:5px;background:linear-gradient(90deg,transparent 43%,#f2c14e 43% 57%,transparent 57%),linear-gradient(135deg,#c32e55,#6d0f2b);box-shadow:0 8px 14px #0006}
+#dica{position:absolute;bottom:14px;width:100%;text-align:center;color:#fff;text-shadow:0 2px 8px #000}
+#tela{position:absolute;inset:0;background:#fbf7f2ee;backdrop-filter:blur(8px);overflow-y:auto;text-align:center;padding:56px 26px 40px}
+#tela[hidden]{display:none}
+#x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003;z-index:5}
+.acao{margin-top:24px;padding:12px 26px;border-radius:99px;background:#9c1c40;color:#fff}
+.tempo{display:flex;justify-content:center;gap:30px;margin:20px}
+.tempo b{display:block;font-size:54px;font-weight:400}
+.papel{background:#fffdf8;padding:28px 22px;border:1px solid #d9c9b4;box-shadow:0 14px 34px #0002;text-align:left}
+.papel p{margin-bottom:16px;white-space:pre-line}
+.polaroid{background:#fff;padding:10px 10px 6px;box-shadow:0 8px 20px #0004;margin:8px 12px 24px;rotate:-3deg;text-align:center;font:24px Caveat,cursive}
+.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;background:#ddd}
+.foto{width:250px;height:250px;margin:30px auto;border-radius:50%;border:8px solid #9c1c40;background:#9c1c40 center/cover;box-shadow:inset 0 0 30px #0008,0 18px 30px #0005;position:relative}
+.foto:before{content:"";position:absolute;width:40px;height:30px;left:97px;top:-35px;background:linear-gradient(90deg,#8a6416,#ffe39a,#8a6416)}
+.frase{font-size:22px;min-height:100px}
+.env{position:relative;height:200px;margin-top:230px;perspective:800px}
+.env div{position:absolute;inset:0}
+.fundo{background:#173f33}
+.frente{background:#efe3cd;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3;display:grid;place-items:end center;padding-bottom:24px}
+.aba{background:#e4d3b6;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;z-index:4}
+.env .cupom{inset:10px 18px;bottom:auto;z-index:2;opacity:0;overflow:hidden;background:#fffdf8;border:6px double #9c1c40;padding:18px;height:175px}
+.cupom h2{font-size:44px;color:#9c1c40}
+#tela{background:linear-gradient(#fffaf4f2,#f6e9ebf2)}
+.papel{border-radius:18px;border-color:#fff}
+.acao{background:linear-gradient(135deg,#d23a64,#7d1233);box-shadow:0 10px 24px #9c1c4066}
+button{transition:scale .2s}button:active{scale:.92}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+#dica:not(:empty){left:50%;translate:-50%;width:max-content;max-width:360px;padding:8px 18px;border-radius:99px;background:#ffffff22;border:1px solid #ffffff55;backdrop-filter:blur(10px)}
+#inicio{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;padding:30px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#3d4f8fdd,#0b1230f5)}
+#inicio h1{font:600 52px/1.1 Caveat,cursive}
+#som{position:absolute;left:12px;top:12px;z-index:9;width:40px;height:40px;border-radius:50%;background:#fffc}
+.faisca{position:absolute;z-index:10;pointer-events:none;color:#f2a93b}
+.hot.bola{width:56px;height:70px;border-radius:50%;background:none;box-shadow:none}
+.hot.presente{width:86px;height:86px;background:none;box-shadow:none;border-radius:8px}
+.hot svg{display:block;width:100%;height:100%;overflow:visible}
+.bola svg{filter:drop-shadow(0 5px 6px #0008) drop-shadow(0 0 8px #ffd97a88);transform-origin:top;animation:balanco 3s ease-in-out infinite alternate}
+.presente svg{filter:drop-shadow(0 8px 6px #0007)}
+@keyframes balanco{from{rotate:-5deg}to{rotate:5deg}}
+@media(prefers-reduced-motion:reduce){.bola svg{animation:none}}
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="c" width="800" height="1400" style="width:400px;height:700px"></canvas>
+  <div id="itens"></div>
+  <p id="dica" aria-live="polite"></p>
+  <div id="tela" hidden></div>
+</div>
+<script>
+/* ===== EDITE SÓ AQUI ===== */
+const CONFIG = {
+  nomeDela: "Meu pretinho", seuNome: "Kauan",
+  inicio: "2024-10-04T17:41:00",
+  carta: ["Escrevi isso escondido, porque queria que este Natal tivesse uma coisa só nossa.", "Cada enfeite da árvore guarda um pedaço da gente."],
+  memorias: [
+    {foto:"assets/img/comeco.jpeg", titulo:"O começo", frase:"Onde tudo começou. Naquele dia, eu estava morrendo de medo de seu pai não deixar eu namorar com você. E hoje, quando paro para pensar, vejo que já se passaram 2 anos e 2 meses desde aquele dia. Quem diria que aquele medo se transformaria em uma das melhores histórias da minha vida? Sou muito feliz por ter enfrentado aquele desafio e por ter você ao meu lado. ❤️"},
+    {foto:"assets/img/sorriso.jpg", titulo:"Seu sorriso", frase:"Eu esqueci tudo que tinha ensaiado."},
+    {foto:"assets/img/passeio.jpg", titulo:"Nosso passeio", frase:"Qualquer lugar fica melhor com você."},
+    {foto:"assets/img/aniversario.jpg", titulo:"Seu aniversário", frase:"Ver você feliz no seu dia me fez perceber, mais uma vez, o quanto eu te amo."},
+    {foto:"assets/img/nos.jpg", titulo:"Nós", frase:"Que venham muitos mais natais ao seu lado meu amorr Eu te amoo!❤️"}
+  ],
+  vales: ["Beijinhoss", "Uma noite de filme com cafuné", "Um abraço apertado"],
+  final: "Que venham muitos Natais ao seu lado, e que a nossa árvore fique cada vez mais cheia de histórias, lembranças e amor. Eu te amo! ❤️Mas você achou que seria só isso? Então, vá até o porta-malas do meu carro e pegue o seu presente! 🎁❤️"
+};
+/* ========================= */
+
+const $=s=>document.querySelector(s), palco=$("#palco"), tela=$("#tela");
+function ajustar(){palco.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/400,innerHeight/700)})`}
+addEventListener("resize",ajustar); ajustar();
+const el=(tag,cls,txt,pai)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;pai&&pai.append(e);return e};
+const anim=(e,quadros,dur,delay=0)=>e.animate(quadros,{duration:dur,delay,fill:"both",easing:"cubic-bezier(.2,.8,.2,1)"});
+const surgir=(e,delay=0)=>anim(e,[{opacity:0,translate:"0 24px"},{opacity:1,translate:"0 0"}],800,delay);
+
+/* ---------- cena: árvore, luzes e neve ---------- */
+const ctx=$("#c").getContext("2d"); ctx.scale(2,2);
+const arvore=document.createElement("canvas"); arvore.width=800; arvore.height=1400;
+const t=arvore.getContext("2d"); t.scale(2,2);
+const R=Math.random, luzes=[];
+t.fillStyle="#4a2c18"; t.fillRect(186,540,28,62);
+// desenha só meia árvore e espelha: simetria perfeita
+const meia=document.createElement("canvas"); meia.width=400; meia.height=1400;
+const h=meia.getContext("2d"); h.scale(2,2); h.lineCap="round";
+function ramo(x0,y0,x1,y1,luz){
+  const passos=Math.ceil(Math.hypot(x1-x0,y1-y0)/3);
+  for(let j=0;j<=passos;j++){
+    const q=j/passos, x=x0+(x1-x0)*q, y=y0+(y1-y0)*q+Math.sin(q*Math.PI)*7;
+    for(let n=0;n<9;n++){
+      const ang=R()*Math.PI*1.3-.5, c=5+R()*8*(1-q*.4);
+      h.strokeStyle=`hsl(${135+R()*30} ${35+R()*30}% ${7+luz*q*22+R()*12}%)`; h.lineWidth=.5+R()*.8;
+      h.beginPath(); h.moveTo(x,y); h.lineTo(x+Math.cos(ang)*c,y+Math.sin(ang)*c); h.stroke();
+    }
+  }
+}
+for(let i=0;i<17;i++){               // camadas, de baixo para cima
+  const p=i/16, y=545-p*385, w=172-p*152;
+  for(let k=0;k<13;k++){
+    const q=(k+R())/13;
+    ramo(0,y-35+R()*15, w*q*(.92+R()*.12), y+(1-q)*22+R()*14-4, .5+R()*.8);
+  }
+  ramo(0,y-30,w,y+4,1.3);
+  h.fillStyle="#ffffffcc";           // neve nas pontas
+  for(let n=0;n<14;n++){h.beginPath();h.ellipse(w*(.75+R()*.25),y+R()*9-1,R()*2.2+.5,R()+.4,0,0,7);h.fill();}
+}
+ramo(0,170,3,135,1);
+function bolinha(x,y,r,cor){
+  const g=h.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);
+  g.addColorStop(0,"#fff"); g.addColorStop(.3,cor); g.addColorStop(1,"#1c0b08");
+  h.fillStyle=g; h.beginPath(); h.arc(x,y,r,0,7); h.fill();
+  h.fillStyle="#e8c25a"; h.fillRect(x-2.5,y-r-3,5,4);
+  h.strokeStyle="#ffe7a0aa"; h.lineWidth=1.2; h.beginPath(); h.moveTo(x-r,y); h.quadraticCurveTo(x,y+4,x+r,y); h.stroke();
+}
+[[20,205],[12,295],[58,305],[30,405],[92,412],[14,510],[72,525],[130,522]].forEach(([x,y],i)=>bolinha(x,y,7,i%2?"#d9a42f":"#b51f42"));
+t.drawImage(meia,200,0,200,700);
+t.save(); t.translate(200,0); t.scale(-1,1); t.drawImage(meia,0,0,200,700); t.restore();
+[[10,190,0],[32,245,2],[9,265,4],[48,355,1],[14,370,3],[78,375,5],[35,455,2],[80,465,0],[125,475,4],[20,545,1],[55,490,3],[105,550,5],[150,535,2]]
+  .forEach(([x,y,f])=>luzes.push({x:200+x,y,f},{x:200-x,y,f}));
+const neve=Array.from({length:130},()=>({x:R()*400,y:R()*700,r:R()*2+.5,v:R()*.7+.25}));
+let t0=performance.now();
+function desenhar(agora){
+  const s=(agora-t0)/1000, g=ctx.createLinearGradient(0,0,0,700);
+  g.addColorStop(0,"#0b1230"); g.addColorStop(.75,"#45558f"); g.addColorStop(1,"#aab6dc");
+  ctx.fillStyle=g; ctx.fillRect(0,0,400,700);
+  ctx.fillStyle="#eef1ff"; ctx.beginPath(); ctx.ellipse(200,650,340,75,0,0,7); ctx.fill();
+  const k=Math.min(s/3,1), h=1400*k;                 // árvore crescendo
+  if(h>1) ctx.drawImage(arvore,0,1400-h,800,h,0,700-h/2,400,h/2);
+  for(const l of luzes){
+    if(l.y<700-700*k) continue;
+    ctx.globalAlpha=.55+.45*Math.sin(s*3+l.f); ctx.shadowBlur=14; ctx.shadowColor="#ffc94d";
+    ctx.fillStyle="#fff0b8"; ctx.beginPath(); ctx.arc(l.x,l.y,2.4,0,7); ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.shadowBlur=0; ctx.fillStyle="#fff";
+  for(const n of neve){
+    n.y=(n.y+n.v)%700; ctx.beginPath(); ctx.arc(n.x+Math.sin(s+n.y/50)*8,n.y,n.r,0,7); ctx.fill();
+  }
+  requestAnimationFrame(desenhar);
+}
+requestAnimationFrame(desenhar);
+
+/* ---------- desenhos ---------- */
+const CORES=[["#ff6b85","#b3123c","#430314"],["#ffe9a3","#c8901c","#4d3103"],["#8fd0ff","#1d5fa8","#061c40"],["#9af0c4","#12805a","#032b1d"],["#e4b5ff","#7a2fa8","#2a0840"]];
+const grad=(id,c)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;
+const ouro=id=>`<linearGradient id="${id}"><stop stop-color="#8a6014"/><stop offset=".45" stop-color="#fff0b0"/><stop offset="1" stop-color="#a5741a"/></linearGradient>`;
+const desenhoBola=i=>`<svg viewBox="0 0 80 100" aria-hidden="true"><defs>${grad("b"+i,CORES[i%5])}${ouro("o"+i)}</defs>
+<circle cx="40" cy="9" r="6" fill="none" stroke="url(#o${i})" stroke-width="2.5"/><circle cx="40" cy="60" r="36" fill="url(#b${i})"/>
+<rect x="30" y="14" width="20" height="13" rx="3" fill="url(#o${i})"/>
+<path d="M5 53Q40 68 75 53M6 70Q40 87 74 70" fill="none" stroke="url(#o${i})" stroke-width="3"/>
+<path d="M10 64l10 6 10-3 10 7 10-7 10 3 10-6" fill="none" stroke="#fff8" stroke-width="2"/>
+<ellipse cx="26" cy="43" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(40 26 43)"/></svg>`;
+const desenhoPresente=i=>{const c=CORES[[0,3,2][i%3]]; return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${ouro("f"+i)}
+<linearGradient id="c${i}"><stop stop-color="${c[1]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>
+<rect x="10" y="42" width="80" height="55" rx="3" fill="url(#c${i})"/><rect x="10" y="42" width="80" height="9" fill="#0005"/>
+<rect x="5" y="28" width="90" height="17" rx="3" fill="url(#c${i})"/><rect x="5" y="28" width="90" height="3" fill="#fff4"/>
+<rect x="42" y="28" width="16" height="69" fill="url(#f${i})"/>
+<path d="M50 29C20 30 14 4 31 7S50 29 50 29C50 29 52 8 69 7S80 30 50 29Z" fill="url(#f${i})" stroke="#8a6014"/>
+<path d="M48 28L32 41l10-1 3 7ZM52 28l16 13-10-1-3 7Z" fill="url(#f${i})"/><circle cx="50" cy="27" r="7" fill="url(#f${i})" stroke="#8a6014"/></svg>`};
+
+/* ---------- roteiro ---------- */
+const itens=$("#itens"), dica=$("#dica"), vistas=new Set(), abertos=new Set();
+function hot(cls,x,y,nome,acao,delay){
+  const b=el("button","hot "+cls,"",itens); b.style.left=x+"px"; b.style.top=y+"px";
+  b.setAttribute("aria-label",nome); b.onclick=()=>acao(b); surgir(b,delay); return b;
+}
+let timer;
+function abrir(aoFechar){
+  tela.replaceChildren(); tela.hidden=false; tela.scrollTop=0;
+  anim(tela,[{opacity:0},{opacity:1}],600);
+  const x=el("button","","✕",tela); x.id="x"; x.setAttribute("aria-label","Fechar");
+  x.onclick=()=>{clearInterval(timer);tela.hidden=true;aoFechar&&aoFechar()};
+  return x;
+}
+function digitar(alvo,texto){
+  let i=0; const passo=()=>{if(!alvo.isConnected)return; alvo.textContent=texto.slice(0,++i); if(i<texto.length)setTimeout(passo,35)}; passo();
+}
+
+const estrela=hot("",200,128,"Estrela",contador,3000);
+estrela.innerHTML='<svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" style="display:block"><path fill="#ffd45c" d="M50 2 61.8 33.8 95.7 35.2 69 56.2 78.2 88.8 50 70 21.8 88.8 31 56.2 4.3 35.2 38.2 33.8Z"/></svg>';
+estrela.style.cssText+="width:64px;height:64px;padding:0;filter:drop-shadow(0 0 12px #ffb700)";
+anim(estrela,[{translate:"0 -200px",rotate:"-200deg",opacity:0},{translate:"0 0",rotate:"0deg",opacity:1}],1400,2800);
+dica.textContent="Toque na estrela";
+
+function contador(){
+  abrir(); el("p","","Nossa estrela brilha há",tela);
+  const box=el("div","tempo","",tela), rel=el("p","","",tela);
+  const n=["anos","meses","dias"].map(r=>{const s=el("span","","",box),b=el("b","","",s);s.append(r);return b});
+  const ini=new Date(CONFIG.inicio);
+  const soma=m=>{const d=new Date(ini);d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(ini.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d};
+  const tic=()=>{
+    const a=new Date(); let m=(a.getFullYear()-ini.getFullYear())*12+a.getMonth()-ini.getMonth(); if(soma(m)>a)m--;
+    const r=a-soma(m);
+    [Math.floor(m/12),m%12,Math.floor(r/864e5)].forEach((v,i)=>n[i].textContent=v);
+    rel.textContent="e contando "+new Date(r%864e5).toISOString().slice(11,19);
+  };
+  tic(); timer=setInterval(tic,1000);
+  el("button","acao","Abrir a carta",tela).onclick=()=>{clearInterval(timer);carta()};
+  [...tela.children].slice(1).forEach((e,i)=>surgir(e,i*300));
+}
+
+function carta(){
+  abrir(enfeites);
+  const p=el("div","papel","",tela); el("p","",CONFIG.nomeDela+",",p);
+  CONFIG.carta.forEach((txt,i)=>{
+    el("p","",txt,p);
+    const m=CONFIG.memorias[i]; if(!m)return;
+    const f=el("figure","polaroid","",p), img=el("img","","",f); img.onerror=()=>img.remove(); img.src=m.foto; img.alt=m.titulo; f.append(m.titulo);
+  });
+  el("p","","Com amor, "+CONFIG.seuNome,p);
+  [...p.children].forEach((e,i)=>surgir(e,400+i*700));
+}
+
+let pendurados=false;
+function enfeites(){
+  if(pendurados)return; pendurados=true; estrela.onclick=contador;
+  dica.textContent="Toque nos enfeites";
+  const pos=[[200,250],[155,345],[245,345],[125,470],[275,470]];
+  CONFIG.memorias.forEach((m,i)=>{
+    const [x,y]=pos[i%5];
+    hot("bola",x+(i>4?35:0),y,m.titulo,b=>lembranca(b,m,i,x,y),i*250).innerHTML=desenhoBola(i);
+  });
+}
+function lembranca(b,m,i,x,y){
+  abrir(()=>{
+    b.classList.add("vista"); vistas.add(i); if(vistas.size<CONFIG.memorias.length) dica.textContent=`Lembranças abertas: ${vistas.size} de ${CONFIG.memorias.length}`;
+    if(vistas.size==CONFIG.memorias.length) presentes();
+  });
+  const f=el("div","foto","",tela); f.style.backgroundImage=`url("${m.foto}"), radial-gradient(circle at 35% 30%,#e0486b,#5c0b24)`;
+  anim(f,[{transform:`translate(${x-200}px,${y-211}px) scale(.17) rotateY(0deg)`},{transform:"translate(0,0) scale(1) rotateY(720deg)"}],1600);
+  surgir(el("p","",m.titulo,tela),1200);
+  const fr=el("p","frase","",tela); setTimeout(()=>digitar(fr,m.frase),1600);
+}
+
+let temPresentes=false;
+function presentes(){
+  if(temPresentes)return; temPresentes=true;
+  dica.textContent="Agora abra os presentes";
+  CONFIG.vales.forEach((v,i)=>hot("presente",80+(i%3)*120,605,"Presente "+(i+1),()=>vale(v,i),i*300).innerHTML=desenhoPresente(i));
+}
+function vale(texto,i){
+  abrir(()=>{abertos.add(i); if(abertos.size==CONFIG.vales.length) final()});
+  const env=el("div","env","",tela); el("div","fundo","",env);
+  const c=el("div","cupom","",env); el("h2","","Vale",c); el("p","",texto,c); el("p","","De "+CONFIG.seuNome+" para "+CONFIG.nomeDela,c);
+  el("div","frente","Para "+CONFIG.nomeDela,env); const aba=el("div","aba","",env);
+  surgir(env);
+  anim(aba,[{transform:"rotateX(0)",zIndex:4},{transform:"rotateX(180deg)",zIndex:1}],800,900);
+  anim(c,[{opacity:0,translate:"0 0",height:"175px",zIndex:2,offset:0},{opacity:1,translate:"0 0",height:"175px",zIndex:2,offset:.08},
+    {opacity:1,translate:"0 -195px",height:"200px",zIndex:2,offset:.6},{opacity:1,translate:"0 -195px",height:"270px",zIndex:5,offset:.65},
+    {opacity:1,translate:"0 -150px",height:"270px",zIndex:5,offset:1}],2000,1700);
+}
+function final(){
+  const x=abrir(()=>dica.textContent="Toque na árvore para relembrar"); tela.scrollTop=0;
+  const p=el("div","papel","",tela); p.style.textAlign="center";
+  el("p","","A nossa árvore está completa",p); el("h2","","Feliz Natal, "+CONFIG.nomeDela,p);
+  el("p","",CONFIG.final,p); el("p","","Com amor, "+CONFIG.seuNome,p);
+  [...p.children].forEach((e,i)=>surgir(e,500+i*800));
+  for(let i=0;i<40;i++) setTimeout(()=>faisca(Math.random()*380,720,"♥",-800,3500),i*120);
+  el("button","acao","Voltar para a árvore",tela).onclick=x.onclick;
+}
+
+/* ---------- abertura, música e brilhos ---------- */
+function faisca(x,y,simbolo,dy,dur){
+  const f=el("span","faisca",simbolo,palco); f.style.left=x+"px"; f.style.top=y+"px";
+  f.style.fontSize=12+Math.random()*16+"px"; if(simbolo=="♥") f.style.color="#e0486b";
+  anim(f,[{translate:"0 0",opacity:1},{translate:`${Math.random()*80-40}px ${dy}px`,opacity:0,rotate:"90deg"}],dur).onfinish=()=>f.remove();
+}
+palco.addEventListener("pointerdown",e=>{
+  const r=palco.getBoundingClientRect(), k=400/r.width;
+  for(let i=0;i<6;i++) faisca((e.clientX-r.left)*k,(e.clientY-r.top)*k,"✦",Math.random()*80-50,700);
+});
+const musica=new Audio("assets/music/musica.mp3"); musica.loop=true; musica.volume=.5;
+const capa=el("div","","",palco); capa.id="inicio";
+el("p","","Um presente para",capa); el("h1","",CONFIG.nomeDela,capa);
+el("p","","Aumente o volume e toque para abrir",capa);
+const começar=el("button","acao","Abrir presente",capa);
+começar.onclick=()=>{
+  t0=performance.now(); estrela.getAnimations().forEach(a=>a.currentTime=0);
+  musica.play().then(()=>{
+    const b=el("button","","♫",palco); b.id="som"; b.setAttribute("aria-label","Ligar ou pausar a música");
+    b.onclick=()=>{musica.paused?musica.play():musica.pause(); b.style.opacity=musica.paused?.5:1};
+  }).catch(()=>{});          // sem musica.mp3, segue em silêncio
+  anim(capa,[{opacity:1},{opacity:0}],700).onfinish=()=>capa.remove();
+};
+addEventListener("keydown",e=>{if(e.key=="Escape"&&!tela.hidden) $("#x")?.click()});
+</script>
+</body>
+</html>
